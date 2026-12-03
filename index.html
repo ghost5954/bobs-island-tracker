@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#173b32">
+    <meta name="description" content="An offline-first island position logger with local maps, coordinates, and emergency guidance.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Island Field Map">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Island Field Map — Bob’s Island Guide</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to tracker</a>
+    <header class="topbar">
+      <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">B</span><span>BOB’S ISLAND GUIDE <small>FIELD MAP</small></span></a>
+      <nav aria-label="Tracker sections">
+        <a href="#position">Position</a>
+        <a href="#map">Local map</a>
+        <a href="#emergency">Emergency</a>
+        <button class="button button-secondary install-button" id="install-app" type="button" hidden>Install app</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="intro page-width" id="top">
+        <div>
+          <p class="eyebrow">OFFLINE FIELD TOOL · NO MAP DATA REQUIRED</p>
+          <h1>Know your spot.<br><em>Stay safe.</em></h1>
+          <p class="intro-text">Save GPS fixes or coordinates shared by a trusted helper. Your points become a simple local sketch—no internet, map tiles, or island database needed after this app is cached.</p>
+          <p class="offline-status" id="offline-status" role="status" aria-live="polite">Offline cache status is being checked.</p>
+        </div>
+        <aside class="safety-card">
+          <span class="safety-symbol" aria-hidden="true">!</span>
+          <div><h2>Do not walk the shoreline to map it.</h2><p>Bob’s legs are badly injured. Stay put if moving is unsafe. Record a stationary GPS fix, add a trusted helper’s observations, or pause and stop at any time.</p></div>
+        </aside>
+      </section>
+
+      <section class="install-panel page-width" aria-labelledby="install-title">
+        <div class="install-heading">
+          <div><p class="eyebrow">USE IT LIKE AN APP</p><h2 id="install-title">Add to your Home Screen</h2></div>
+          <button class="button button-primary install-button" id="install-app-panel" type="button" hidden>Install app</button>
+        </div>
+        <p>This is an installable web app (PWA), not an App Store or Play Store download. Add it on either phone from its secure HTTPS address, then load it once online to cache the app shell for offline use.</p>
+        <div class="install-steps">
+          <p><strong>iPhone</strong><br>Open the link in Safari, tap Share, choose <em>Add to Home Screen</em>, then tap Add.</p>
+          <p><strong>Android</strong><br>Open the link in Chrome, tap the menu, then choose <em>Install app</em> or <em>Add to Home screen</em>.</p>
+        </div>
+        <p class="install-status" id="install-status" role="status" aria-live="polite">Installation options depend on browser and device.</p>
+      </section>
+
+      <section class="tracker page-width" id="position" aria-labelledby="position-title">
+        <div class="section-title">
+          <p class="eyebrow">01 / POSITION</p>
+          <h2 id="position-title">A GPS fix, only if available</h2>
+          <p>GPS can work without internet when the device has a location receiver and a clear enough view of the sky. Browser and device support vary; permission is required.</p>
+        </div>
+        <div class="position-grid">
+          <div class="gps-panel">
+            <div class="gps-status"><span class="status-light" aria-hidden="true"></span><p id="gps-status" role="status" aria-live="polite">GPS is off. Starting it does not save or share a point.</p></div>
+            <div class="button-row">
+              <button class="button button-primary" type="button" id="start-gps">Start GPS</button>
+              <button class="button button-secondary" type="button" id="pause-gps" disabled>Pause</button>
+              <button class="button button-quiet" type="button" id="stop-gps" disabled>Stop</button>
+            </div>
+            <dl class="coordinate-readout">
+              <div><dt>Latitude</dt><dd id="current-latitude">—</dd></div>
+              <div><dt>Longitude</dt><dd id="current-longitude">—</dd></div>
+              <div><dt>Accuracy</dt><dd id="current-accuracy">—</dd></div>
+              <div><dt>Fix time</dt><dd id="current-time">—</dd></div>
+            </dl>
+            <label class="field-label" for="gps-note">Point note <span>(optional)</span></label>
+            <input id="gps-note" class="text-input" type="text" maxlength="120" placeholder="e.g. shelter, beach visible from here">
+            <label class="check-line"><input id="gps-shoreline" type="checkbox"><span>Mark as a shoreline observation from this safe spot</span></label>
+            <button class="button button-dark" type="button" id="save-gps" disabled>Save this GPS point</button>
+            <p class="microcopy">Saving is manual. GPS readings are not shared; repeated fixes from one spot are not a shoreline survey.</p>
+          </div>
+          <aside class="capability-panel">
+            <span class="panel-tag">WHAT THIS CAN DO</span>
+            <h3>Local points, not a navigation chart.</h3>
+            <ul>
+              <li>Plot saved coordinates in a simple sketch that works offline.</li>
+              <li>Keep points and notes in this browser on this device.</li>
+              <li>Estimate straight-line distance to a reference location you provide.</li>
+            </ul>
+            <p>It cannot identify an island on its own. No offline island database or map tiles are bundled.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="tracker map-section" id="map" aria-labelledby="map-title">
+        <div class="page-width">
+          <div class="section-title">
+            <p class="eyebrow">02 / LOCAL MAP</p>
+            <h2 id="map-title">Your saved observations</h2>
+            <p>North is up. The sketch joins points in the order saved; it is not a coastline, compass, or route. It needs no network connection.</p>
+          </div>
+          <div class="map-layout">
+            <div class="map-card">
+              <div class="map-header"><strong>BOB’S FIELD SKETCH</strong><span id="point-count">0 points</span></div>
+              <svg id="map-svg" viewBox="0 0 640 360" role="img" aria-labelledby="map-svg-title map-svg-desc">
+                <title id="map-svg-title">Local sketch of saved map points</title>
+                <desc id="map-svg-desc">No coordinate points have been saved yet.</desc>
+                <g id="map-grid" aria-hidden="true"></g>
+                <g id="map-track" aria-hidden="true"></g>
+                <g id="map-markers" aria-hidden="true"></g>
+                <text class="north-arrow" x="606" y="24" aria-hidden="true">N ↑</text>
+              </svg>
+              <ul class="map-legend" aria-label="Map point legend">
+                <li><span class="legend-circle" aria-hidden="true"></span>Saved position</li>
+                <li><span class="legend-diamond" aria-hidden="true"></span>Shoreline observation</li>
+              </ul>
+              <p class="map-caption" id="map-caption">Save a GPS fix or add known coordinates to make a local sketch.</p>
+            </div>
+            <div class="map-data">
+              <div class="metric-card"><span>RECORDED POINTS</span><strong id="metric-points">0</strong><small>Coordinates stored on this device</small></div>
+              <div class="metric-card"><span>SHORELINE PERIMETER</span><strong id="metric-perimeter">Not available</strong><small id="perimeter-note">Needs at least three ordered shoreline observations that close within 50 m. Never walk to close the route.</small></div>
+              <div class="metric-card"><span>ISLAND IDENTITY</span><strong>Unknown</strong><small id="identity-note">No offline reference catalog has been added.</small></div>
+            </div>
+          </div>
+          <div class="observations-layout">
+            <form class="entry-card" id="manual-point-form">
+              <p class="eyebrow">ADD A SAFE OBSERVATION</p>
+              <h3>Helper coordinates or a note</h3>
+              <p class="form-intro">Enter coordinates from a trusted helper or another reliable source. You can also save a note without coordinates.</p>
+              <label class="field-label" for="point-source">Observation source</label>
+              <select id="point-source" class="text-input">
+                <option value="Trusted helper">Trusted helper</option>
+                <option value="Manual observation">Manual observation</option>
+                <option value="Known reference">Known reference</option>
+              </select>
+              <div class="form-row">
+                <div><label class="field-label" for="manual-latitude">Latitude <span>(optional)</span></label><input id="manual-latitude" class="text-input" type="number" step="any" min="-90" max="90" inputmode="decimal" placeholder="e.g. 12.3456"></div>
+                <div><label class="field-label" for="manual-longitude">Longitude <span>(optional)</span></label><input id="manual-longitude" class="text-input" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="e.g. -45.6789"></div>
+              </div>
+              <label class="field-label" for="manual-note">Note <span>(optional with coordinates; required without them)</span></label>
+              <textarea id="manual-note" class="text-input" rows="3" maxlength="240" placeholder="Describe what was observed, when, or by whom"></textarea>
+              <label class="check-line"><input id="manual-shoreline" type="checkbox"><span>Trusted observation of a shoreline point</span></label>
+              <button class="button button-dark" type="submit">Save observation</button>
+              <p id="entry-status" class="inline-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="entry-card saved-card">
+              <div class="saved-heading"><div><p class="eyebrow">LOCAL RECORD</p><h3>Saved points &amp; notes</h3></div><button class="button button-secondary button-small" type="button" id="download-data">Download JSON</button></div>
+              <p class="form-intro">This record stays in this browser. Download a copy before clearing browser data or changing devices.</p>
+              <ol id="point-list" class="point-list" aria-live="polite"><li class="empty-list">No observations saved yet.</li></ol>
+              <button class="button button-quiet" type="button" id="clear-data">Clear this device’s saved data</button>
+              <p class="privacy-note">Location data is stored locally, not encrypted or sent by this app. Avoid shared devices.</p>
+            </div>
+          </div>
+          <div class="reference-card">
+            <div><p class="eyebrow">OPTIONAL / REAL REFERENCE DATA ONLY</p><h3>Distance to a known place</h3><p>Enter coordinates for a known settlement, port, or other reference. The result is a straight-line estimate, not safe travel distance. This app will not guess where the island is.</p></div>
+            <form id="reference-form" class="reference-form">
+              <label class="field-label" for="reference-name">Place name</label>
+              <input id="reference-name" class="text-input" type="text" maxlength="80" placeholder="e.g. known harbor" required>
+              <div class="form-row">
+                <div><label class="field-label" for="reference-latitude">Latitude</label><input id="reference-latitude" class="text-input" type="number" step="any" min="-90" max="90" inputmode="decimal" required></div>
+                <div><label class="field-label" for="reference-longitude">Longitude</label><input id="reference-longitude" class="text-input" type="number" step="any" min="-180" max="180" inputmode="decimal" required></div>
+              </div>
+              <button class="button button-primary" type="submit">Save reference</button>
+              <p id="reference-result" class="reference-result" role="status" aria-live="polite">No reference saved. A distance requires a GPS fix or saved coordinate point.</p>
+            </form>
+          </div>
+          <div class="catalog-card">
+            <div>
+              <p class="eyebrow">OPTIONAL / USER-SUPPLIED EVIDENCE</p>
+              <h3>Compare with an offline reference catalog</h3>
+              <p>Import a JSON catalog you already trust. Use an object with a <code>records</code> array. Each record needs <code>islandName</code>, <code>latitude</code>, <code>longitude</code> for a known reference point, and a non-empty <code>source</code>. Optional fields are <code>perimeterMeters</code> and the complete set of <code>civilizationName</code>, <code>civilizationLatitude</code>, and <code>civilizationLongitude</code>.</p>
+              <p>Matches are candidates only. Their source text is user-provided and not verified by this app; perimeter comparisons are rough and never prove identity.</p>
+            </div>
+            <div class="catalog-controls">
+              <label class="field-label" for="catalog-file">Choose a local JSON catalog</label>
+              <input id="catalog-file" class="text-input file-input" type="file" accept=".json,application/json">
+              <p id="catalog-status" class="inline-status" role="status" aria-live="polite">No catalog loaded. Nothing is looked up online.</p>
+              <ol id="candidate-list" class="candidate-list" aria-live="polite"><li>No island candidates to compare.</li></ol>
+              <button class="button button-quiet" id="clear-catalog" type="button" disabled>Remove imported catalog</button>
+            </div>
+          </div>
+          <div class="export-card">
+            <div><p class="eyebrow">03 / EMERGENCY COORDINATES</p><h3>Copy or carry your location</h3><p>Use a current GPS fix or your most recently saved GPS point. Coordinates can help you describe your position if real emergency equipment is available.</p></div>
+            <div class="export-controls"><label class="visually-hidden" for="coordinate-export">Coordinates to copy</label><textarea id="coordinate-export" class="text-input coordinate-export" rows="2" readonly placeholder="Start GPS or save a GPS point first"></textarea><div class="button-row"><button type="button" class="button button-primary" id="copy-coordinates" disabled>Copy coordinates</button><button type="button" class="button button-secondary" id="download-coordinates" disabled>Download point</button></div><p id="copy-status" class="inline-status" role="status" aria-live="polite"></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="emergency-section" id="emergency" aria-labelledby="emergency-title">
+        <div class="page-width emergency-inner">
+          <div><p class="eyebrow">IMPORTANT / NO MESSAGE SENT</p><h2 id="emergency-title">This app cannot send an SOS.</h2><p>This website cannot contact police, rescuers, or satellites. Saving or copying coordinates does not transmit them. On iPhone or Android, use the phone’s own Emergency SOS controls and follow its on-screen instructions. Satellite options require compatible hardware, supported service and location, and any required setup.</p></div>
+          <details class="sos-details">
+            <summary>What to do about satellite SOS</summary>
+            <div><p>Use only the iPhone or Android device’s built-in SOS flow or compatible satellite messenger. Availability depends on device model, service plan, country, coverage, setup, and sky view; follow the device/provider instructions and confirm status there.</p><p>If no satellite SOS is available, try a working emergency phone or radio, use visible ground signals, and stay in the safest reachable place. This app has no dispatch integration, no SOS button, and never claims a message was sent.</p></div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="footer page-width"><a href="#top">Back to the top ↑</a><p>Field sketch and offline notes only. Not a substitute for navigation charts, emergency equipment, or medical care.</p></footer>
+  </body>
+</html>
