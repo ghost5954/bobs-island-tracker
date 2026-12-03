@@ -33,6 +33,7 @@
           <h1>Know your spot.<br><em>Stay safe.</em></h1>
           <p class="intro-text">Save GPS fixes or coordinates shared by a trusted helper. Your points become a simple local sketch—no internet, map tiles, or island database needed after this app is cached.</p>
           <p class="offline-status" id="offline-status" role="status" aria-live="polite">Offline cache status is being checked.</p>
+          <p><a href="presentation.html">View the brace-first tracker walkthrough</a></p>
         </div>
         <aside class="safety-card">
           <span class="safety-symbol" aria-hidden="true">!</span>
@@ -61,7 +62,7 @@
         </div>
         <div class="position-grid">
           <div class="gps-panel">
-            <div class="gps-status"><span class="status-light" aria-hidden="true"></span><p id="gps-status" role="status" aria-live="polite">GPS is off. Starting it does not save or share a point.</p></div>
+            <div class="gps-status"><span class="status-light" aria-hidden="true"></span><p id="gps-status" role="status" aria-live="polite">Tap Start GPS. Keep this page open and your device awake; allow location when asked. Starting GPS does not save or share a point.</p></div>
             <div class="button-row">
               <button class="button button-primary" type="button" id="start-gps">Start GPS</button>
               <button class="button button-secondary" type="button" id="pause-gps" disabled>Pause</button>
@@ -78,6 +79,15 @@
             <label class="check-line"><input id="gps-shoreline" type="checkbox"><span>Mark as a shoreline observation from this safe spot</span></label>
             <button class="button button-dark" type="button" id="save-gps" disabled>Save this GPS point</button>
             <p class="microcopy">Saving is manual. GPS readings are not shared; repeated fixes from one spot are not a shoreline survey.</p>
+            <details class="location-help">
+              <summary>GPS not working? Check these settings</summary>
+              <div>
+                <p><strong>On either phone:</strong> use Safari or Chrome, allow this site to use location, turn on the phone’s Location Services/GPS, and keep this page open in the foreground. A first fix may take up to a minute; GPS availability and accuracy depend on the device and surroundings. Stay put if moving is unsafe.</p>
+                <p><strong>iPhone:</strong> Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App. Enable Precise Location if offered. If asked by Safari, choose Allow for this website.</p>
+                <p><strong>Android:</strong> Settings → Apps → Chrome → Permissions → Location → allow while using. In Chrome, open Settings → Site settings → Location and allow this website. Menu names vary by Android version.</p>
+                <p>If permission was denied, change it in phone/browser settings, return here, and tap Start GPS again. A timeout does not save a point; this app cannot turn on device location services for you.</p>
+              </div>
+            </details>
           </div>
           <aside class="capability-panel">
             <span class="panel-tag">WHAT THIS CAN DO</span>
@@ -197,6 +207,6 @@
         </div>
       </section>
     </main>
-    <footer class="footer page-width"><a href="#top">Back to the top ↑</a><p>Field sketch and offline notes only. Not a substitute for navigation charts, emergency equipment, or medical care.</p></footer>
+    <footer class="footer page-width"><a href="#top">Back to the top ↑</a><p><a href="presentation.html">Brace-first tracker walkthrough</a> · Field sketch only; not a substitute for navigation charts, emergency equipment, or medical care.</p></footer>
   </body>
 </html>

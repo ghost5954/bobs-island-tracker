@@ -1,7 +1,8 @@
-const CACHE_NAME = "bob-island-tracker-v6";
+const CACHE_NAME = "bob-island-tracker-v7";
 const APP_URL = new URL("./", self.registration.scope);
 const APP_FILES = [
   "index.html",
+  "presentation.html",
   "styles.css",
   "app.js",
   "manifest.webmanifest",

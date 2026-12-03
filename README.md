@@ -19,6 +19,14 @@ To install on a phone, publish this directory on an HTTPS static host and open i
 
 The local Python server is for desktop development only. It does not publish or host the app to a phone. An actual native store build needs platform signing/build tools (Xcode on macOS for iPhone; Android SDK/JDK for Android).
 
+The published tracker and presentation are at <https://ghost5954.github.io/bobs-island-tracker/> and <https://ghost5954.github.io/bobs-island-tracker/presentation.html>. The presentation can be navigated with the arrow keys or buttons and printed/saved to PDF.
+
+### If GPS does not return a fix
+
+Tap **Start GPS**, allow location when prompted, keep the page open in the foreground, and keep the device awake. A first fix can take up to 60 seconds. If permission was denied, enable it in phone and browser settings, then retry. On iPhone, check **Settings → Privacy & Security → Location Services → Safari Websites** and allow while using; enable Precise Location if offered. On Android, check **Settings → Apps → Chrome → Permissions → Location** and allow while using, then allow the site in Chrome’s **Site settings → Location**. Labels vary by OS/browser version. The device must also have Location Services/GPS enabled. Stay still if movement is unsafe; do not walk to get a fix. A helper can enter trusted coordinates instead.
+
+The app and its permission flow can be checked in a browser, but actual GPS reception depends on the physical phone and could not be validated without Bob’s device. Some phones also use network assistance for location.
+
 ## What it can and cannot do
 
 - If the device has a GPS receiver and can obtain a fix, the browser can show coordinates without internet. Device, browser, permissions, and sky visibility affect availability.

@@ -56,6 +56,10 @@ h1 em { color: var(--green); font-weight: 500; }
 .gps-panel { padding: 24px; }
 .gps-status { display: flex; gap: 10px; align-items: flex-start; min-height: 38px; }
 .gps-status p { margin: 0; color: var(--muted); font-size: 12px; }
+.location-help { margin-top: 16px; border-top: 1px solid var(--line); }
+.location-help summary { padding: 12px 0 4px; color: var(--green); font-size: 11px; font-weight: 700; cursor: pointer; }
+.location-help div { padding-top: 7px; }
+.location-help p { margin: 0 0 9px; color: var(--muted); font-size: 11px; line-height: 1.65; }
 .status-light { width: 9px; height: 9px; flex: 0 0 9px; margin-top: 6px; border-radius: 50%; background: #a8733d; }
 .status-light[data-state="active"] { background: var(--green); }
 .status-light[data-state="error"] { background: #a33e28; }

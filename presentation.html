@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173b32">
+    <meta name="description" content="A brace-first, injury-safe walkthrough of Bob’s offline island tracker.">
+    <title>Brace First, Then Locate — Bob’s Island Field Map</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f5f2e9;
+        --white: #fffdf7;
+        --ink: #1d312c;
+        --muted: #596a60;
+        --green: #245c49;
+        --deep: #173b32;
+        --lime: #c4d488;
+        --orange: #d9774c;
+        --line: #d8d6c9;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; background: var(--paper); color: var(--ink); }
+      a { color: inherit; }
+      button { font: inherit; }
+      .topbar, .controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px max(20px, calc((100% - 1040px) / 2)); }
+      .topbar { border-bottom: 1px solid var(--line); color: var(--green); font-size: 13px; font-weight: 700; }
+      .topbar a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      main { width: min(1040px, calc(100% - 36px)); margin: 0 auto; display: grid; align-items: center; }
+      .slide { display: none; padding: clamp(24px, 5vw, 58px); border: 1px solid var(--line); background: var(--white); box-shadow: 0 16px 40px rgb(29 49 44 / 8%); }
+      .slide.is-active { display: block; }
+      .eyebrow { margin: 0 0 10px; color: var(--green); font: 700 11px/1.5 Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1, h2 { margin-bottom: 14px; font: 600 clamp(34px, 6vw, 58px)/1.04 Georgia, serif; letter-spacing: -.035em; }
+      h2 { font-size: clamp(30px, 4vw, 43px); }
+      h3 { margin-bottom: 8px; font: 600 21px/1.2 Georgia, serif; }
+      .lede { max-width: 720px; margin-bottom: 24px; color: var(--muted); font-size: clamp(15px, 2vw, 19px); line-height: 1.65; }
+      .sequence { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .step { min-width: 0; padding: 18px; border: 1px solid var(--line); background: #f8f7f0; }
+      .step-number { display: inline-grid; width: 31px; height: 31px; place-items: center; margin-bottom: 12px; border-radius: 50%; background: var(--deep); color: var(--lime); font-weight: 700; }
+      .step p, .card p, li { color: var(--muted); font-size: 14px; line-height: 1.65; }
+      .step p:last-child, .card p:last-child { margin-bottom: 0; }
+      .brace-figure { display: grid; grid-template-columns: minmax(180px, .7fr) 1.3fr; gap: 28px; align-items: center; }
+      .diagram { display: grid; min-height: 230px; place-items: center; padding: 16px; border: 1px solid var(--line); background: #f1f4ec; }
+      .diagram svg { width: min(100%, 300px); height: auto; }
+      .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .card { padding: 18px; border-left: 3px solid var(--green); background: #f1f4ec; }
+      .card.warning { border-left-color: var(--orange); background: #f7eee3; }
+      .card ul { margin: 8px 0 0; padding-left: 19px; }
+      .callout { margin-top: 17px; padding: 14px 16px; border: 1px solid #d6bd9c; background: #f8f0e5; color: #594c40; font-size: 14px; line-height: 1.65; }
+      .coordinate-example { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0; }
+      .coordinate-example div { padding: 14px; border: 1px solid var(--line); background: #f8f7f0; }
+      .coordinate-example span { display: block; color: var(--muted); font: 700 10px Consolas, monospace; letter-spacing: .08em; }
+      .coordinate-example strong { display: block; margin-top: 7px; font: 600 20px Consolas, monospace; overflow-wrap: anywhere; }
+      .controls { width: min(1040px, 100%); margin: 0 auto; color: var(--muted); }
+      .control-group { display: flex; align-items: center; gap: 9px; }
+      .control-button { min-width: 92px; min-height: 42px; padding: 9px 14px; border: 1px solid #b7c1b2; border-radius: 3px; background: var(--white); color: var(--deep); font-weight: 700; cursor: pointer; }
+      .control-button.primary { border-color: var(--green); background: var(--green); color: white; }
+      .control-button:disabled { opacity: .48; cursor: not-allowed; }
+      .progress { min-width: 72px; text-align: center; font: 700 12px Consolas, monospace; }
+      :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+      @media (max-width: 680px) {
+        .sequence, .cards, .brace-figure { grid-template-columns: 1fr; }
+        .brace-figure { gap: 18px; }
+        .diagram { min-height: 170px; }
+        .controls { flex-wrap: wrap; justify-content: center; }
+        .control-group { width: 100%; justify-content: center; }
+        .controls .control-group:first-child { order: 2; }
+        .controls .control-group:last-child { order: 1; }
+        .slide { padding: 24px 19px; }
+        .topbar { padding-inline: 18px; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+      @media print {
+        body { display: block; background: white; }
+        .topbar, .controls { display: none; }
+        main { display: block; width: 100%; }
+        .slide, .slide.is-active { display: block !important; min-height: 95vh; margin: 0; border: 0; box-shadow: none; break-after: page; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar"><a href="./">← Bob’s Island Tracker</a><span>BRACE FIRST · THEN LOCATE</span></header>
+    <main id="deck" aria-label="Brace-first tracker presentation">
+      <section class="slide is-active" aria-labelledby="slide-one-title" aria-hidden="false">
+        <p class="eyebrow">A SAFE SEQUENCE FOR BOB</p>
+        <h1 id="slide-one-title">Stabilize first.<br>Locate second.</h1>
+        <p class="lede">The tracker is a tool—not treatment or rescue. Bob protects his injured legs and gets as safe as he can before trying to use location features.</p>
+        <div class="sequence">
+          <article class="step"><span class="step-number">1</span><h3>Support the injury</h3><p>Get out of immediate danger if possible without worsening the injury. Keep the leg still; seek real medical or rescue help.</p></article>
+          <article class="step"><span class="step-number">2</span><h3>Get a location fix</h3><p>Use the phone from a safe, stationary position. Allow location access and keep the tracker open.</p></article>
+          <article class="step"><span class="step-number">3</span><h3>Save and signal</h3><p>Save coordinates locally. Use actual emergency equipment or the phone’s supported SOS flow to contact help.</p></article>
+        </div>
+        <div class="callout"><strong>Never walk the island perimeter.</strong> If moving hurts or feels unsafe, stay put and use a helper’s coordinates or notes instead.</div>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-two-title" aria-hidden="true">
+        <p class="eyebrow">01 / LEG SUPPORT BEFORE THE APP</p>
+        <h2 id="slide-two-title">Make a gentle brace only if it is safe.</h2>
+        <div class="brace-figure">
+          <div class="diagram">
+            <svg viewBox="0 0 300 260" role="img" aria-labelledby="brace-title brace-desc">
+              <title id="brace-title">Simple padded supports beside a leg</title>
+              <desc id="brace-desc">Two padded straight supports lie alongside a bent leg, held loosely with ties. Do not straighten or force the leg.</desc>
+              <path d="M124 38 C124 80 132 112 143 147 L200 207" fill="none" stroke="#b37c55" stroke-width="31" stroke-linecap="round"/>
+              <path d="M119 42 C119 82 128 111 139 145 L196 202" fill="none" stroke="#e4b894" stroke-width="21" stroke-linecap="round"/>
+              <path d="M83 47 L101 205" fill="none" stroke="#245c49" stroke-width="12" stroke-linecap="round"/>
+              <path d="M152 45 L221 184" fill="none" stroke="#245c49" stroke-width="12" stroke-linecap="round"/>
+              <path d="M95 90 C129 81 153 85 169 99" fill="none" stroke="#d9774c" stroke-width="7" stroke-linecap="round"/>
+              <path d="M103 137 C138 125 165 130 187 145" fill="none" stroke="#d9774c" stroke-width="7" stroke-linecap="round"/>
+              <path d="M111 183 C145 169 177 174 205 190" fill="none" stroke="#d9774c" stroke-width="7" stroke-linecap="round"/>
+              <text x="12" y="235" fill="#173b32" font-size="12" font-family="Arial">Padding + loose ties</text>
+            </svg>
+          </div>
+          <div>
+            <div class="cards">
+              <article class="card"><h3>Keep it still</h3><p>Do not straighten, push, or test a badly injured leg. If help is available, ask them to help while Bob stays in the least painful position.</p></article>
+              <article class="card"><h3>Pad and support</h3><p>Only if it does not increase pain, place padded supports alongside the leg as it is. Secure gently; do not bind tightly across the injury.</p></article>
+              <article class="card warning"><h3>Check below the brace</h3><p>Look at toes for warmth, normal color, and feeling. If they become cold, pale/blue, numb, or pain worsens, loosen/remove the support if safe and get urgent help.</p></article>
+              <article class="card warning"><h3>Do not delay rescue</h3><p>Serious injury needs professional care. Do not attempt a brace if it requires moving the leg or makes pain worse. Keep warm and sheltered.</p></article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-three-title" aria-hidden="true">
+        <p class="eyebrow">02 / OPEN THE TRACKER</p>
+        <h2 id="slide-three-title">Allow location. Wait safely.</h2>
+        <p class="lede">Open the tracker in Safari (iPhone) or Chrome (Android). Tap <strong>Start GPS</strong>, allow location access when asked, and keep the page open and device awake while it looks for a fix.</p>
+        <div class="cards">
+          <article class="card"><h3>iPhone</h3><p>Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App. Enable Precise Location if offered. Also allow the website in Safari’s location prompt.</p></article>
+          <article class="card"><h3>Android</h3><p>Settings → Apps → Chrome → Permissions → Location → allow while using. In Chrome, Settings → Site settings → Location → allow this website. Menu names vary by version.</p></article>
+          <article class="card"><h3>Give it time</h3><p>A first fix can take up to 60 seconds. Keep the app in the foreground. Location accuracy depends on device, permission, sky view, and surroundings; network assistance may also affect some phones.</p></article>
+          <article class="card warning"><h3>If no fix arrives</h3><p>Check phone Location Services/GPS and browser permission, then retry. Stay still if movement is unsafe. A trusted helper can enter coordinates or a note instead.</p></article>
+        </div>
+        <div class="callout">GPS works through the phone and browser; this app cannot turn on device settings or guarantee a fix. We verified the web page and permission flow—not a physical phone’s GPS hardware.</div>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-four-title" aria-hidden="true">
+        <p class="eyebrow">03 / READ AND SAVE</p>
+        <h2 id="slide-four-title">A fix is yours to save.</h2>
+        <p class="lede">When the phone returns a position, check the coordinates and accuracy. Tap <strong>Save this GPS point</strong> only when ready; it is not saved or sent automatically.</p>
+        <div class="coordinate-example" aria-label="Example coordinate fields">
+          <div><span>LATITUDE</span><strong>Phone reading</strong></div>
+          <div><span>LONGITUDE</span><strong>Phone reading</strong></div>
+          <div><span>ACCURACY</span><strong>Estimated radius</strong></div>
+          <div><span>FIX TIME</span><strong>When it was measured</strong></div>
+        </div>
+        <div class="cards">
+          <article class="card"><h3>Stored on this device</h3><p>Points, notes, and imported catalog data stay in this browser’s local storage. Download a copy if needed; clearing browser data or changing phones may remove them.</p></article>
+          <article class="card"><h3>Interpret with care</h3><p>The sketch connects saved points; it is not a navigation chart. Distances are straight-line estimates. Island candidates come only from a catalog the user provides and are never verified identity.</p></article>
+        </div>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-five-title" aria-hidden="true">
+        <p class="eyebrow">04 / SIGNAL FOR HELP</p>
+        <h2 id="slide-five-title">The app does not send an SOS.</h2>
+        <p class="lede">A coordinate on screen is not a message. Use a real communication or emergency device, and confirm any alert on that device.</p>
+        <div class="cards">
+          <article class="card"><h3>Use real emergency equipment</h3><p>Use the phone’s built-in Emergency SOS flow or a compatible satellite messenger. Satellite availability depends on supported hardware, service, setup, country, and sky view.</p></article>
+          <article class="card"><h3>Make yourself visible</h3><p>If safe from where you are, use high-contrast ground signals, light, sound, and visible movement when aircraft pass. Do not leave shelter or worsen the leg injury to signal.</p></article>
+        </div>
+        <div class="callout"><strong>Never rely on this website to dispatch rescuers.</strong> It has no police, rescue, or satellite integration. Keep the leg supported, stay sheltered, and use actual SOS equipment if available.</div>
+      </section>
+    </main>
+    <nav class="controls" aria-label="Presentation controls">
+      <div class="control-group"><button class="control-button" id="previous" type="button">Previous</button><button class="control-button" id="next" type="button">Next</button></div>
+      <span class="progress" id="progress" aria-live="polite">1 / 5</span>
+      <div class="control-group"><span>Use ← / → keys</span><button class="control-button primary" id="print" type="button">Print / Save PDF</button></div>
+    </nav>
+    <script>
+      (() => {
+        const slides = [...document.querySelectorAll(".slide")];
+        const previous = document.querySelector("#previous");
+        const next = document.querySelector("#next");
+        const progress = document.querySelector("#progress");
+        let current = 0;
+        function show(index) {
+          current = Math.max(0, Math.min(slides.length - 1, index));
+          slides.forEach((slide, position) => {
+            const active = position === current;
+            slide.classList.toggle("is-active", active);
+            slide.setAttribute("aria-hidden", String(!active));
+          });
+          progress.textContent = `${current + 1} / ${slides.length}`;
+          previous.disabled = current === 0;
+          next.disabled = current === slides.length - 1;
+          document.querySelector("#deck").focus({ preventScroll: true });
+        }
+        previous.addEventListener("click", () => show(current - 1));
+        next.addEventListener("click", () => show(current + 1));
+        document.querySelector("#print").addEventListener("click", () => window.print());
+        document.addEventListener("keydown", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey
+            || (event.target.nodeType === 1 && event.target.matches("button, a, input, textarea, select"))) return;
+          if (event.key === "ArrowRight" || event.key === "PageDown") show(current + 1);
+          if (event.key === "ArrowLeft" || event.key === "PageUp") show(current - 1);
+        });
+        document.querySelector("#deck").setAttribute("tabindex", "-1");
+        show(0);
+      })();
+    </script>
+  </body>
+</html>

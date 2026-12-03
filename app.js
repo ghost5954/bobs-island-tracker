@@ -452,12 +452,16 @@ function updateGpsReadout(fix) {
 
 function onLocationError(error) {
   const messages = {
-    1: "Location permission was denied. Allow it in browser settings if you want to try GPS.",
-    2: "The device could not determine a position. Try an open-sky location only if already safe; do not move for GPS.",
-    3: "GPS timed out. You can retry later; no point was saved.",
+    1: "Location permission was denied or blocked. Use the location setup steps below to allow this site, then tap Start GPS again.",
+    2: "The device could not determine a position. Check Location Services/GPS is on, keep this page open, and retry from a safe place with sky view. Do not move for GPS.",
+    3: "No position arrived within 60 seconds. Keep the page open and device awake; retry when safe. You do not need to walk to get a fix.",
   };
-  const message = messages[error.code] || `GPS error: ${error.message}`;
-  if (error.code === 1) pauseGps();
+  const message = messages[error.code] || `GPS error: ${error.message || "the device could not return a position"}. Check location permissions and retry.`;
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+  startButton.disabled = false;
+  pauseButton.disabled = true;
+  stopButton.disabled = !currentFix;
   setGpsMessage(message, "error");
 }
 
@@ -467,15 +471,23 @@ function startGps() {
     return;
   }
   if (watchId !== null) return;
-  watchId = navigator.geolocation.watchPosition(
-    updateGpsReadout,
-    onLocationError,
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
-  );
-  startButton.disabled = true;
-  pauseButton.disabled = false;
-  stopButton.disabled = false;
-  setGpsMessage("Requesting a GPS fix. Allow location access if prompted; you can pause or stop any time.", "active");
+  setGpsMessage("Requesting location. Keep this page open and the device awake; allow access if prompted. A fix can take up to 60 seconds.", "active");
+  try {
+    watchId = navigator.geolocation.watchPosition(
+      updateGpsReadout,
+      onLocationError,
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 },
+    );
+    startButton.disabled = true;
+    pauseButton.disabled = false;
+    stopButton.disabled = false;
+  } catch (error) {
+    watchId = null;
+    startButton.disabled = false;
+    pauseButton.disabled = true;
+    stopButton.disabled = !currentFix;
+    setGpsMessage(`Could not start location (${error.message}). Check browser/device location settings, then retry.`, "error");
+  }
 }
 
 function pauseGps() {
